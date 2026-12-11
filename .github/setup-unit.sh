@@ -236,7 +236,7 @@ mkdir -p "$(dirname "${APP_YML}")"
 cat > "${APP_YML}" <<EOF
 kestra:
   git:
-    pat: \${GH_PERSONAL_TOKEN:}
+    pat: \${GIT_UNIT_TEST_TOKEN:}
   gitea:
     pat: ${GITEA_PAT}
     repository-url: ${GITEA_BASE}/${GITEA_ADMIN_USER}/kestra-test.git

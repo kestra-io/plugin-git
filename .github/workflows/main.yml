@@ -43,7 +43,7 @@ permissions:
 
 jobs:
   check:
-    uses: kestra-io/actions/.github/workflows/plugins.yml@main
+    uses: kestra-io/actions/.github/workflows/plugins.yml@ci/git-unit-test-app-token
     with:
       skip-test: ${{ github.event.inputs.skip-test == 'true' }}
       kestra-version: ${{ github.event.inputs.kestra-version }}
