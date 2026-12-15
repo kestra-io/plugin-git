@@ -64,6 +64,26 @@ class PushExecutionFilesUnitTest {
         assertThat(content.keySet(), containsInAnyOrder(Path.of("base/common.log"), Path.of("base/other.txt")));
     }
 
+    @Test
+    void filesMapStringIsRenderedOnlyOnce() throws Exception {
+        var executionContext = executionContext(Map.of("task1", Map.of("outputFiles", Map.of("{{ 7 * 7 }}.log", "kestra:///run.log"))));
+        var task = task().toBuilder().filesMap("{{ outputs.task1.outputFiles | toJson }}").build();
+
+        var content = task.instanceResourcesContentByPath(executionContext, Path.of("base"), null);
+
+        assertThat(content.keySet(), contains(Path.of("base/{{ 7 * 7 }}.log")));
+    }
+
+    @Test
+    void filesMapEntriesAreRenderedOnlyOnce() throws Exception {
+        var executionContext = executionContext(Map.of("task1", Map.of("value", "{{ 7 * 7 }}")));
+        var task = task().toBuilder().filesMap(Map.of("{{ outputs.task1.value }}.log", "kestra:///run.log")).build();
+
+        var content = task.instanceResourcesContentByPath(executionContext, Path.of("base"), null);
+
+        assertThat(content.keySet(), contains(Path.of("base/{{ 7 * 7 }}.log")));
+    }
+
     private PushExecutionFiles task() {
         return PushExecutionFiles.builder()
             .id(IdUtils.create())

@@ -165,16 +165,11 @@ public class PushExecutionFiles extends AbstractPushTask<PushExecutionFiles.Outp
         Map<Path, Supplier<InputStream>> contentByPath;
 
         if (filesMap != null) {
-            Map<String, Object> readFilesMap;
-            if (filesMap instanceof String stringValue) {
-                var rendered = runContext.render(stringValue);
-                readFilesMap = JacksonMapper.ofJson().readValue(rendered, Map.class);
-            } else {
-                readFilesMap = (Map<String, Object>) filesMap;
-            }
-            Map<String, Object> renderedMap = runContext.render(readFilesMap);
+            var rFilesMap = filesMap instanceof String stringValue
+                ? JacksonMapper.toMap(runContext.render(stringValue))
+                : runContext.render((Map<String, Object>) filesMap);
 
-            contentByPath = renderedMap.entrySet().stream().collect(
+            contentByPath = rFilesMap.entrySet().stream().collect(
                 Collectors.toMap(
                     e -> baseDirectory.resolve(e.getKey()),
                     throwFunction(e -> throwSupplier(() ->
