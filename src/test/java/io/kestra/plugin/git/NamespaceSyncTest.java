@@ -31,7 +31,6 @@ import io.kestra.core.serializers.JacksonMapper;
 import io.kestra.core.storages.NamespaceFile;
 import io.kestra.core.storages.StorageInterface;
 import io.kestra.core.tenant.TenantService;
-import io.kestra.plugin.git.shared.AbstractCloningTask;
 import io.kestra.plugin.git.shared.AbstractGitTask;
 import io.kestra.plugin.git.shared.SourceOfTruth;
 import io.kestra.plugin.git.shared.SourceOfTruthOverrides;
@@ -519,7 +518,7 @@ public class NamespaceSyncTest extends AbstractGitTest {
             .whenMissingInSource(Property.ofValue(NamespaceSync.WhenMissingInSource.KEEP))
             .dryRun(Property.ofValue(false))
             .kestraUrl(Property.ofValue(server.url()))
-            .auth(AbstractCloningTask.Auth.builder().apiToken(Property.ofValue("unit-test-token")).build())
+            .auth(TestAuth.CLONING_AUTH)
             .build();
         push.run(rc);
 
