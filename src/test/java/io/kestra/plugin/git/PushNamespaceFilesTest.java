@@ -66,6 +66,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(namespace).putFile(Path.of(secondFilePath), new ByteArrayInputStream(secondFileContent.getBytes()));
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -139,6 +140,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(namespace).putFile(Path.of(secondFilePath), new ByteArrayInputStream(secondFileContent.getBytes()));
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -189,6 +191,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(namespace).putFile(Path.of(fileDeletedAfterSecondPushPath), new ByteArrayInputStream(fileDeletedAfterSecondPushContent.getBytes()));
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles")
             .type(PushFlows.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -290,6 +293,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(namespace).putFile(Path.of(secondFilePath), new ByteArrayInputStream(secondFileContent.getBytes()));
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -369,6 +373,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(namespace).putFile(Path.of(thirdFilePath), new ByteArrayInputStream("Third file".getBytes()));
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -442,6 +447,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(namespace).putFile(Path.of(StorageContext.namespaceFilePrefix(namespace) + "/first-file.txt"), new ByteArrayInputStream("First file".getBytes()));
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -486,6 +492,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         RunContext runContext = runContext(tenantId, repositoryUrl, gitUserEmail, gitUserName, branch, namespace, gitDirectory);
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles-fail-on-missing")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -557,6 +564,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(namespace).putFile(Path.of(includedFilePath), new ByteArrayInputStream("INCLUDED".getBytes(StandardCharsets.UTF_8)));
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles-kestraignore")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -636,6 +644,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(namespace).putFile(Path.of(includedPath), new ByteArrayInputStream(includedContent.getBytes()));
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles-namespace-directory")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -702,6 +711,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(namespace).putFile(Path.of(nonMatchingPath), new ByteArrayInputStream("not a python file".getBytes()));
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles-namespace-directory-glob")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -762,6 +772,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(sourceNamespace).putFile(Path.of(filePath), new ByteArrayInputStream(fileContent.getBytes()));
 
         PushNamespaceFiles firstPush = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles-round-trip-seed")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -820,6 +831,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
         runContext.storage().namespace(namespace).putFile(Path.of("shared-scripts/keep.txt"), new ByteArrayInputStream("kept".getBytes(StandardCharsets.UTF_8)));
 
         PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("pushNamespaceFiles-namespace-directory-preserve")
             .type(PushNamespaceFiles.class.getName())
             .branch(Property.ofExpression("{{branch}}"))
@@ -872,6 +884,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
 
         try (NamespacesSearchMockServer namespaces = NamespacesSearchMockServer.start(List.of(childNamespace))) {
             PushNamespaceFiles pushNamespaceFiles = PushNamespaceFiles.builder()
+                .auth(TestAuth.CLONING_AUTH)
                 .id("pushNamespaceFiles-namespace-directory-children")
                 .type(PushNamespaceFiles.class.getName())
                 .branch(Property.ofExpression("{{branch}}"))

@@ -27,4 +27,5 @@ kestra:
   tasks:
     sdk:
       authentication:
-        api-token: unit-test-token
+        username: unit-test-user@example.com
+        password: unit-test-password
