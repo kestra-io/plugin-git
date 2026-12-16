@@ -127,7 +127,7 @@ public class PushExecutionFiles extends AbstractPushTask<PushExecutionFiles.Outp
 
     @Schema(
         title = "Explicit file map",
-        description = "Map of destination filename to source file URI (string or JSON map). Useful for wiring outputFiles from other tasks.",
+        description = "Map of destination filename to source file URI (string or JSON map). Useful for wiring outputFiles from other tasks. Rendered once: if the map comes from a variable that itself contains expressions, use `{{ render(vars.files) }}`.",
         anyOf = { Map.class, String.class }
     )
     @PluginProperty(group = "source")
@@ -168,6 +168,15 @@ public class PushExecutionFiles extends AbstractPushTask<PushExecutionFiles.Outp
             var rFilesMap = filesMap instanceof String stringValue
                 ? JacksonMapper.toMap(runContext.render(stringValue))
                 : runContext.render((Map<String, Object>) filesMap);
+
+            for (var entry : rFilesMap.entrySet()) {
+                if (entry.getValue() instanceof String source && source.contains("{{")) {
+                    throw new IllegalArgumentException(
+                        "The `filesMap` source for '%s' still contains an expression after rendering: %s. `filesMap` is rendered once, use `render()` to render nested expressions, for example `{{ render(vars.files) }}`."
+                            .formatted(entry.getKey(), source)
+                    );
+                }
+            }
 
             contentByPath = rFilesMap.entrySet().stream().collect(
                 Collectors.toMap(

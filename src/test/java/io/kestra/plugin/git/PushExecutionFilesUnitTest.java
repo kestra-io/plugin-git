@@ -19,6 +19,7 @@ import jakarta.inject.Inject;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @KestraTest
 class PushExecutionFilesUnitTest {
@@ -82,6 +83,40 @@ class PushExecutionFilesUnitTest {
         var content = task.instanceResourcesContentByPath(executionContext, Path.of("base"), null);
 
         assertThat(content.keySet(), contains(Path.of("base/{{ 7 * 7 }}.log")));
+    }
+
+    @Test
+    void filesMapSourceStillContainingAnExpressionFailsWithAClearError() {
+        var task = task().toBuilder().filesMap("{{ vars.files }}").build();
+
+        var exception = assertThrows(
+            IllegalArgumentException.class,
+            () -> task.instanceResourcesContentByPath(nestedExpressionContext(), Path.of("base"), null)
+        );
+
+        assertThat(exception.getMessage(), containsString("use `render()`"));
+    }
+
+    @Test
+    void filesMapNestedExpressionsAreResolvedWithRender() throws Exception {
+        var task = task().toBuilder().filesMap("{{ render(vars.files) }}").build();
+
+        var content = task.instanceResourcesContentByPath(nestedExpressionContext(), Path.of("base"), null);
+
+        assertThat(content.keySet(), contains(Path.of("base/run-file1.txt")));
+        try (var source = content.get(Path.of("base/run-file1.txt")).get()) {
+            assertThat(new String(source.readAllBytes(), StandardCharsets.UTF_8), is("file1.txt"));
+        }
+    }
+
+    private RunContext nestedExpressionContext() throws Exception {
+        return runContextFactory.of(
+            Map.of(
+                "flow", Map.of("tenantId", TenantService.MAIN_TENANT, "namespace", NAMESPACE),
+                "vars", Map.of("files", Map.of("run-{{ outputs.task1.name }}", "{{ outputs.task1.outputFiles['run.log'] }}")),
+                "outputs", Map.of("task1", Map.of("name", "file1.txt", "outputFiles", Map.of("run.log", storedFile("file1.txt").toString())))
+            )
+        );
     }
 
     private PushExecutionFiles task() {
