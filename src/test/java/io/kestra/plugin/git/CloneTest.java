@@ -1073,7 +1073,7 @@ class CloneTest extends AbstractGitTest {
 
         var runContext = runContextFactory.of();
         var strippedOriginal = Clone.sanitizeGitConfigBeforeArchiving(repoDir, runContext);
-        assertThat(strippedOriginal, is(originalUrl));
+        assertThat(strippedOriginal, aMapWithSize(1));
 
         try (Git git = Git.open(repoDir.toFile())) {
             var config = git.getRepository().getConfig();
@@ -1083,7 +1083,7 @@ class CloneTest extends AbstractGitTest {
             );
         }
 
-        Clone.restoreGitConfigOriginUrl(repoDir, strippedOriginal, runContext);
+        Clone.restoreGitConfigFiles(strippedOriginal, runContext);
         try (Git git = Git.open(repoDir.toFile())) {
             var config = git.getRepository().getConfig();
             assertThat(
@@ -1105,7 +1105,7 @@ class CloneTest extends AbstractGitTest {
 
         var runContext = runContextFactory.of();
         var stripped = Clone.sanitizeGitConfigBeforeArchiving(repoDir, runContext);
-        assertThat(stripped, is(nullValue()));
+        assertThat(stripped, is(anEmptyMap()));
 
         try (Git git = Git.open(repoDir.toFile())) {
             var config = git.getRepository().getConfig();
