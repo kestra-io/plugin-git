@@ -227,6 +227,7 @@ public class Push extends AbstractCloningTask implements RunnableTask<Push.Outpu
                 .privateKey(this.privateKey)
                 .passphrase(this.passphrase)
                 .cloneSubmodules(this.cloneSubmodules)
+                .trustedCaPemPath(this.trustedCaPemPath)
                 .build();
 
             if (branchExists) {

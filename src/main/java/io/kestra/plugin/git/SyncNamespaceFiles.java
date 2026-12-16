@@ -229,7 +229,7 @@ public class SyncNamespaceFiles extends AbstractSyncTask<NamespaceFile, SyncName
             }
 
             logger.info("Namespace {} did not exist and was created", namespace);
-        } catch (ApiException | IllegalVariableEvaluationException e) {
+        } catch (ApiException | IllegalVariableEvaluationException | IllegalArgumentException e) {
             logger.warn(
                 "Namespace '{}' could not be created automatically ({}). Configure 'auth' on this task, or a default Kestra API authentication " +
                     "on this instance ('kestra.tasks.sdk.authentication.*'), or create the namespace manually so the synced files are visible in the UI.",

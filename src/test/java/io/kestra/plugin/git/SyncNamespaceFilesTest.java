@@ -472,6 +472,29 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
     }
 
     /**
+     * Same guard when no Kestra API credential resolves at all: the run context of a flow in another namespace
+     * does not pick up the default SDK credentials, so {@code kestraClient} throws before any HTTP call is made.
+     */
+    @Test
+    void noKestraApiCredentials_ShouldStillSync() throws Exception {
+        Path repoDir = createLocalRepo(Map.of("content/hello.txt", "hello"));
+
+        SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .id("sync-namespace-files")
+            .type(SyncNamespaceFiles.class.getName())
+            .url(Property.ofExpression("{{url}}"))
+            .branch(Property.ofExpression("{{branch}}"))
+            .namespace(Property.ofExpression("{{namespace}}"))
+            .gitDirectory(Property.ofValue("content"))
+            .build();
+
+        RunContext runContext = localRunContext(repoDir, "nocredentials.namespace");
+        task.run(runContext);
+
+        assertThat(runContext.storage().namespace("nocredentials.namespace").exists(Path.of("hello.txt")), is(true));
+    }
+
+    /**
      * unit test to reproduce <a href="https://github.com/kestra-io/plugin-git/issues/330">...</a>:
      * a file removed from Git between two syncs must be deleted from the namespace on the second sync.
      */
