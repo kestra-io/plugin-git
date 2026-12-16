@@ -791,6 +791,7 @@ public class PushNamespaceFilesTest extends AbstractGitTest {
             firstPush.run(runContext);
 
             SyncNamespaceFiles sync = SyncNamespaceFiles.builder()
+                .auth(TestAuth.CLONING_AUTH)
                 .url(Property.ofValue(repositoryUrl))
                 .username(Property.ofValue(pat))
                 .password(Property.ofValue(pat))
