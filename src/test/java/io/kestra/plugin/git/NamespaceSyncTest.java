@@ -518,6 +518,7 @@ public class NamespaceSyncTest extends AbstractGitTest {
             .whenMissingInSource(Property.ofValue(NamespaceSync.WhenMissingInSource.KEEP))
             .dryRun(Property.ofValue(false))
             .kestraUrl(Property.ofValue(server.url()))
+            .auth(TestAuth.CLONING_AUTH)
             .build();
         push.run(rc);
 

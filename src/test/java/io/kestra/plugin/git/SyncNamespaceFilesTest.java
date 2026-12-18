@@ -96,6 +96,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         );
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .username(Property.ofExpression("{{pat}}"))
             .password(Property.ofExpression("{{pat}}"))
@@ -151,6 +152,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         );
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .username(Property.ofExpression("{{pat}}"))
             .password(Property.ofExpression("{{pat}}"))
@@ -205,6 +207,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         );
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .username(Property.ofExpression("{{pat}}"))
             .password(Property.ofExpression("{{pat}}"))
@@ -233,6 +236,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
     @Test
     void secondSyncWithoutGitChanges_ShouldReportUnchangedFiles() throws Exception {
         var task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .username(Property.ofExpression("{{pat}}"))
             .password(Property.ofExpression("{{pat}}"))
@@ -287,6 +291,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         RunContext runContext = localRepoRunContext(repoDir, specialGitDir);
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .gitDirectory(Property.ofExpression("{{gitDirectory}}"))
@@ -324,6 +329,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
             );
 
             SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+                .auth(TestAuth.CLONING_AUTH)
                 .url(Property.ofExpression("{{url}}"))
                 .username(Property.ofExpression("{{pat}}"))
                 .password(Property.ofExpression("{{pat}}"))
@@ -357,6 +363,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
 
         try (var apiServer = new NamespaceLifecycleMockServer(targetNamespace)) {
             SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+                .auth(TestAuth.CLONING_AUTH)
                 .id("sync-namespace-files-existing")
                 .type(SyncNamespaceFiles.class.getName())
                 .url(Property.ofValue(repositoryUrl))
@@ -402,6 +409,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
             );
 
             SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+                .auth(TestAuth.CLONING_AUTH)
                 .url(Property.ofExpression("{{url}}"))
                 .username(Property.ofExpression("{{pat}}"))
                 .password(Property.ofExpression("{{pat}}"))
@@ -437,6 +445,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         logQueue.addListener(logs::add);
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .id("sync-namespace-files")
             .type(SyncNamespaceFiles.class.getName())
             .url(Property.ofValue(repositoryUrl))
@@ -463,6 +472,29 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
     }
 
     /**
+     * Same guard when no Kestra API credential resolves at all: the run context of a flow in another namespace
+     * does not pick up the default SDK credentials, so {@code kestraClient} throws before any HTTP call is made.
+     */
+    @Test
+    void noKestraApiCredentials_ShouldStillSync() throws Exception {
+        Path repoDir = createLocalRepo(Map.of("content/hello.txt", "hello"));
+
+        SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .id("sync-namespace-files")
+            .type(SyncNamespaceFiles.class.getName())
+            .url(Property.ofExpression("{{url}}"))
+            .branch(Property.ofExpression("{{branch}}"))
+            .namespace(Property.ofExpression("{{namespace}}"))
+            .gitDirectory(Property.ofValue("content"))
+            .build();
+
+        RunContext runContext = localRunContext(repoDir, "nocredentials.namespace");
+        task.run(runContext);
+
+        assertThat(runContext.storage().namespace("nocredentials.namespace").exists(Path.of("hello.txt")), is(true));
+    }
+
+    /**
      * unit test to reproduce <a href="https://github.com/kestra-io/plugin-git/issues/330">...</a>:
      * a file removed from Git between two syncs must be deleted from the namespace on the second sync.
      */
@@ -483,6 +515,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
             git.commit().setMessage("initial commit").setAuthor("test", "test@test.com").call();
 
             SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+                .auth(TestAuth.CLONING_AUTH)
                 .url(Property.ofExpression("{{url}}"))
                 .branch(Property.ofExpression("{{branch}}"))
                 .gitDirectory(Property.ofExpression("{{gitDirectory}}"))
@@ -524,6 +557,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         Path repoDir = createLocalRepo(Map.of("content/hello.txt", "hello"));
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))
@@ -539,6 +573,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         Path repoDir = createLocalRepo(Map.of("content/foo.py", "print(1)"));
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))
@@ -562,6 +597,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         Path repoDir = createLocalRepo(Map.of(gitPath, "id: merge_one", "content/keep.txt", "keep"));
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))
@@ -595,6 +631,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         Path repoDir = createLocalRepo(Map.of("content/tasks/merge_one copy.yml", "id: merge_one"));
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))
@@ -620,6 +657,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         Path repoDir = createLocalRepo(Map.of("content/foo.py", "print(1)"));
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))
@@ -647,6 +685,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         setupContext.storage().namespace(NAMESPACE).putFile(Path.of("shared-scripts/stale.txt"), new ByteArrayInputStream("stale".getBytes()));
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))
@@ -673,6 +712,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         setupContext.storage().namespace(NAMESPACE).putFile(Path.of("shared-scripts/nested/b.txt"), new ByteArrayInputStream("b".getBytes()));
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))
@@ -701,6 +741,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
 
         try (NamespacesSearchMockServer namespaces = NamespacesSearchMockServer.start(List.of(childNamespace))) {
             SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+                .auth(TestAuth.CLONING_AUTH)
                 .url(Property.ofExpression("{{url}}"))
                 .branch(Property.ofExpression("{{branch}}"))
                 .namespace(Property.ofExpression("{{namespace}}"))
@@ -740,6 +781,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
 
         try (NamespacesSearchMockServer namespaces = NamespacesSearchMockServer.start(List.of(firstChild, secondChild))) {
             SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+                .auth(TestAuth.CLONING_AUTH)
                 .url(Property.ofExpression("{{url}}"))
                 .branch(Property.ofExpression("{{branch}}"))
                 .namespace(Property.ofExpression("{{namespace}}"))
@@ -762,6 +804,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         Path repoDir = createLocalRepo(Map.of("content/foo.py", "print(1)"));
 
         SyncNamespaceFiles withoutLeadingSlash = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))
@@ -774,6 +817,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         runContext().storage().namespace(NAMESPACE).delete(Path.of("/"));
 
         SyncNamespaceFiles withTrailingSlash = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))
@@ -789,6 +833,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         Path repoDir = createLocalRepo(Map.of("content/foo.py", "print(1)"));
 
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))
@@ -806,6 +851,7 @@ public class SyncNamespaceFilesTest extends AbstractGitTest {
         // %2e%2e decodes back to `..` once the prefix is concatenated into a URI in resolveTarget, so it must be
         // rejected just like a literal `..` — otherwise the destination path could escape the namespace subtree.
         SyncNamespaceFiles task = SyncNamespaceFiles.builder()
+            .auth(TestAuth.CLONING_AUTH)
             .url(Property.ofExpression("{{url}}"))
             .branch(Property.ofExpression("{{branch}}"))
             .namespace(Property.ofExpression("{{namespace}}"))

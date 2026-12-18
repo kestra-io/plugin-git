@@ -24,3 +24,8 @@ kestra:
     type: local
     local:
       base-path: /tmp/unittest
+  tasks:
+    sdk:
+      authentication:
+        username: unit-test-user@example.com
+        password: unit-test-password

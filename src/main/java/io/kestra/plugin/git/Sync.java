@@ -141,6 +141,7 @@ public class Sync extends AbstractCloningTask implements RunnableTask<VoidOutput
             .privateKey(this.privateKey)
             .passphrase(this.passphrase)
             .cloneSubmodules(this.cloneSubmodules)
+            .trustedCaPemPath(this.trustedCaPemPath)
             .build();
 
         clone.run(runContext);

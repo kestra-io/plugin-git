@@ -74,6 +74,7 @@ class PushDefaultCommitMessageTest {
 
         try (MockKestraApiServer server = MockKestraApiServer.start(flowRepositoryInterface)) {
             PushFlows.builder()
+                .auth(TestAuth.CLONING_AUTH)
                 .id("pushFlows")
                 .type(PushFlows.class.getName())
                 .url(Property.ofValue(remote.toUri().toString()))
