@@ -1,7 +1,12 @@
-# Let the OS assign the port at bind time: Micronaut's default test port is picked early and can be taken before the bind
+# The worker-controller pulled in by io.kestra:tests starts a Micronaut gRPC server in every test context.
+# In the test environment it picks its port with a check-then-bind random lookup, which can collide with
+# another socket and fail a whole test class with "Address already in use". Kestra's controller runs its
+# own gRPC server on kestra.controller.port, so this one is never used.
 grpc:
   server:
-    port: 0
+    enabled: false
+    health:
+      enabled: false
 
 kestra:
   git:
