@@ -1,3 +1,8 @@
+# Let the OS assign the port at bind time: Micronaut's default test port is picked early and can be taken before the bind
+grpc:
+  server:
+    port: 0
+
 kestra:
   git:
     repository-url: https://github.com/kestra-io/unit-tests
